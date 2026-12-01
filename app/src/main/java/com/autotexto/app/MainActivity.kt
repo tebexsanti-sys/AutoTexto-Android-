@@ -40,6 +40,8 @@ private fun AutoTextoScreen() {
     val prefs = remember { context.getSharedPreferences("autotexto", 0) }
     var message by remember { mutableStateOf(prefs.getString("message", "Hola {nombre}, ") ?: "") }
     var contactsText by remember { mutableStateOf(prefs.getString("contacts", "") ?: "") }
+    var newContactName by remember { mutableStateOf("") }
+    var newContactPhone by remember { mutableStateOf("") }
     var prefix by remember { mutableStateOf(prefs.getString("prefix", "") ?: "") }
     var delay by remember { mutableFloatStateOf(prefs.getInt("delay", 20).toFloat()) }
     var index by remember { mutableIntStateOf(prefs.getInt("index", 0)) }
@@ -91,7 +93,26 @@ private fun AutoTextoScreen() {
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Prepará mensajes personalizados para WhatsApp", style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(value = message, onValueChange = { message = it; save() }, label = { Text("Mensaje") }, supportingText = { Text("Podés usar {nombre} y {hoy}") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-                OutlinedTextField(value = contactsText, onValueChange = { contactsText = it; save() }, label = { Text("Contactos: nombre, número") }, placeholder = { Text("Laura, 5491155550000\nPedro, 5491166660000") }, supportingText = { Text("Un contacto por línea. Se aceptan coma, punto y coma o tabulación.") }, modifier = Modifier.fillMaxWidth(), minLines = 5)
+                OutlinedTextField(value = contactsText, onValueChange = { contactsText = it; save() }, label = { Text("Contactos: nombre, número") }, placeholder = { Text("Laura, 5491155550000\\nPedro, 5491166660000") }, supportingText = { Text("Un contacto por línea. Se aceptan coma, punto y coma o tabulación.") }, modifier = Modifier.fillMaxWidth(), minLines = 5)
+                Text("Agregar contacto individual", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(value = newContactName, onValueChange = { newContactName = it }, label = { Text("Nombre") }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(value = newContactPhone, onValueChange = { newContactPhone = it.filter { ch -> ch.isDigit() || ch == '+' } }, label = { Text("Teléfono") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.weight(1f), singleLine = true)
+                }
+                Button(onClick = {
+                    val phone = newContactPhone.filter(Char::isDigit)
+                    if (phone.length < 7) {
+                        status = "Ingresá un teléfono válido con código de país."
+                    } else {
+                        val entry = "${newContactName.trim().ifBlank { phone }}, $phone"
+                        contactsText = if (contactsText.isBlank()) entry else contactsText.trimEnd() + "\\n" + entry
+                        newContactName = ""
+                        newContactPhone = ""
+                        save()
+                        status = "Contacto agregado. Total: ${queue.size}"
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text("＋ Agregar contacto") }
+                Text("Contactos válidos cargados: ${queue.size}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(value = prefix, onValueChange = { prefix = it.filter(Char::isDigit); save() }, label = { Text("Prefijo internacional opcional") }, placeholder = { Text("Ejemplo: 549") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
