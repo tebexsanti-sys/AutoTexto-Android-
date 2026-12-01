@@ -157,6 +157,19 @@ class FloatingBubbleService : Service() {
         contactsLp.topMargin = dp(8)
         root.addView(contactsInput, contactsLp)
 
+        val prefixInput = EditText(this).apply {
+            setText(prefs.getString("prefix", "") ?: "")
+            hint = "Prefijo internacional opcional (ej. 549)"
+            setTextColor(0xFFFFFFFF.toInt())
+            setHintTextColor(0xFFB7C8BC.toInt())
+            setBackgroundColor(0xFF26372D.toInt())
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            textSize = 14f
+        }
+        val prefixLp = LinearLayout.LayoutParams(-1, dp(48))
+        prefixLp.topMargin = dp(7)
+        root.addView(prefixInput, prefixLp)
+
         val info = TextView(this).apply {
             text = "Podés cargar todos los contactos, uno por línea. Se prepara un mensaje por vez y confirmás el envío en WhatsApp."
             textSize = 11f
@@ -183,7 +196,7 @@ class FloatingBubbleService : Service() {
         root.addView(row2)
 
         saveButton.setOnClickListener {
-            saveInputs(messageInput.text.toString(), contactsInput.text.toString())
+            saveInputs(messageInput.text.toString(), contactsInput.text.toString(), prefixInput.text.toString())
             Toast.makeText(this, "Configuración guardada", Toast.LENGTH_SHORT).show()
         }
         prepareButton.setOnClickListener {
@@ -227,10 +240,11 @@ class FloatingBubbleService : Service() {
         textSize = 12f
     }
 
-    private fun saveInputs(message: String, contacts: String) {
+    private fun saveInputs(message: String, contacts: String, prefix: String) {
         prefs.edit()
             .putString("message", message)
             .putString("contacts", contacts)
+            .putString("prefix", prefix.filter(Char::isDigit))
             .apply()
     }
 
@@ -274,7 +288,9 @@ class FloatingBubbleService : Service() {
             val parts = line.split(',', ';', '\t', limit = 2)
             if (parts.size < 2) return@mapNotNull null
             val name = parts[0].trim()
-            val phone = parts[1].filter(Char::isDigit).removePrefix("00")
+            var phone = parts[1].filter(Char::isDigit).removePrefix("00")
+            val prefix = (prefs.getString("prefix", "") ?: "").filter(Char::isDigit)
+            if (phone.length in 7..10 && prefix.isNotEmpty()) phone = prefix + phone
             if (phone.length < 7 || !seen.add(phone)) null else name to phone
         }.toList()
     }
