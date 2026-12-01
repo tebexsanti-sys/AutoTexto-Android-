@@ -200,11 +200,11 @@ class FloatingBubbleService : Service() {
             Toast.makeText(this, "Configuración guardada", Toast.LENGTH_SHORT).show()
         }
         prepareButton.setOnClickListener {
-            saveInputs(messageInput.text.toString(), contactsInput.text.toString())
+            saveInputs(messageInput.text.toString(), contactsInput.text.toString(), prefixInput.text.toString())
             prepareCurrent()
         }
         nextButton.setOnClickListener {
-            saveInputs(messageInput.text.toString(), contactsInput.text.toString())
+            saveInputs(messageInput.text.toString(), contactsInput.text.toString(), prefixInput.text.toString())
             val contacts = parseContacts(prefs.getString("contacts", "") ?: "")
             if (contacts.isEmpty()) {
                 Toast.makeText(this, "Agregá al menos un contacto válido", Toast.LENGTH_SHORT).show()
