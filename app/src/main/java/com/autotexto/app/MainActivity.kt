@@ -146,7 +146,7 @@ private fun parseContacts(raw: String, prefixRaw: String): List<Contact> {
     val prefix = prefixRaw.filter(Char::isDigit)
     val seen = mutableSetOf<String>()
     return raw.lineSequence().mapNotNull { line ->
-        val parts = line.split(',', ';', '\\t', limit = 2)
+        val parts = line.split(',', ';', '\t', limit = 2)
         if (parts.size < 2) return@mapNotNull null
         val name = parts[0].trim()
         var phone = parts[1].filter(Char::isDigit)
