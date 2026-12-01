@@ -271,7 +271,7 @@ class FloatingBubbleService : Service() {
     private fun parseContacts(raw: String): List<Pair<String, String>> {
         val seen = mutableSetOf<String>()
         return raw.lineSequence().mapNotNull { line ->
-            val parts = line.split(',', ';', '\\t', limit = 2)
+            val parts = line.split(',', ';', '\t', limit = 2)
             if (parts.size < 2) return@mapNotNull null
             val name = parts[0].trim()
             val phone = parts[1].filter(Char::isDigit).removePrefix("00")
