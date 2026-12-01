@@ -79,7 +79,11 @@ private fun AutoTextoScreen() {
             .replace(Regex("\\{hoy}", RegexOption.IGNORE_CASE), java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale("es", "AR")).format(java.util.Date()))
         val uri = Uri.parse("https://wa.me/${contact.phone}").buildUpon().appendQueryParameter("text", text).build()
         try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, uri).setPackage("com.whatsapp").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {
+                context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
             lastOpenedAt = System.currentTimeMillis()
             prefs.edit().putLong("lastOpenedAt", lastOpenedAt).apply()
             status = "Mensaje preparado para ${contact.name.ifBlank { contact.phone }}. Revisalo y envialo desde WhatsApp."
@@ -137,7 +141,7 @@ private fun AutoTextoScreen() {
                 Card(Modifier.fillMaxWidth()) { Text(status, Modifier.padding(14.dp), style = MaterialTheme.typography.bodyMedium) }
                 HorizontalDivider()
                 Text("Burbuja flotante", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Permite volver a AutoTexto desde otras aplicaciones. Android pide permiso para mostrarla sobre otras apps.", style = MaterialTheme.typography.bodySmall)
+                Text("Abre un panel flotante para editar el mensaje, cargar contactos y preparar el siguiente sin volver a esta pantalla.", style = MaterialTheme.typography.bodySmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = bubbleEnabled, onCheckedChange = { enabled ->
                         bubbleEnabled = enabled
