@@ -93,7 +93,7 @@ private fun AutoTextoScreen() {
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Prepará mensajes personalizados para WhatsApp", style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(value = message, onValueChange = { message = it; save() }, label = { Text("Mensaje") }, supportingText = { Text("Podés usar {nombre} y {hoy}") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-                OutlinedTextField(value = contactsText, onValueChange = { contactsText = it; save() }, label = { Text("Contactos: nombre, número") }, placeholder = { Text("Laura, 5491155550000\\nPedro, 5491166660000") }, supportingText = { Text("Un contacto por línea. Se aceptan coma, punto y coma o tabulación.") }, modifier = Modifier.fillMaxWidth(), minLines = 5)
+                OutlinedTextField(value = contactsText, onValueChange = { contactsText = it; save() }, label = { Text("Contactos: nombre, número") }, placeholder = { Text("Laura, 5491155550000\nPedro, 5491166660000") }, supportingText = { Text("Un contacto por línea. Se aceptan coma, punto y coma o tabulación.") }, modifier = Modifier.fillMaxWidth(), minLines = 5)
                 Text("Agregar contacto individual", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(value = newContactName, onValueChange = { newContactName = it }, label = { Text("Nombre") }, modifier = Modifier.weight(1f), singleLine = true)
@@ -105,7 +105,7 @@ private fun AutoTextoScreen() {
                         status = "Ingresá un teléfono válido con código de país."
                     } else {
                         val entry = "${newContactName.trim().ifBlank { phone }}, $phone"
-                        contactsText = if (contactsText.isBlank()) entry else contactsText.trimEnd() + "\\n" + entry
+                        contactsText = if (contactsText.isBlank()) entry else contactsText.trimEnd() + "\n" + entry
                         newContactName = ""
                         newContactPhone = ""
                         save()
