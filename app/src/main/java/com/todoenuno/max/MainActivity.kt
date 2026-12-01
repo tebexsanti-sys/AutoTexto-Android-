@@ -123,8 +123,8 @@ private fun TodoScreen(activity: MainActivity, initialTool: String, voiceQuery: 
    Spacer(Modifier.height(8.dp))
    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
     Button(onClick={activity.activateBubble()}) { Text("Burbuja flotante") }
-    OutlinedButton(onClick={activity.voiceSearch}) { Text("Buscar por voz") }
-    OutlinedButton(onClick={activity.notifyQuick}) { Text("Aviso") }
+    OutlinedButton(onClick={ activity.voiceSearch() }) { Text("Buscar por voz") }
+    OutlinedButton(onClick={ activity.notifyQuick() }) { Text("Aviso") }
    }
    if (selected.isNotBlank()) {
     Card(Modifier.fillMaxWidth().padding(vertical=8.dp), colors=CardDefaults.cardColors(containerColor=Panel)) {
